@@ -90,8 +90,7 @@ for exact WAN traffic counters.
 
 ## Requirements
 
-- A Deco S7 reachable on your LAN, with the **local admin password** (the panel password —
-  **not** the TP-Link cloud account).
+- A Deco S7 reachable on your LAN, with the **local admin password** (the same to log on deco app).
 - Home Assistant **2024.11** or newer.
 - `pycryptodome` — installed automatically (declared in the manifest).
 
