@@ -91,8 +91,7 @@ mais **UPnP** para os contadores exatos de tráfego WAN.
 
 ## Requisitos
 
-- Um Deco S7 acessível na sua LAN, com a **senha local de administrador** (a senha do painel —
-  **não** a conta da nuvem TP-Link).
+- Um Deco S7 acessível na sua LAN, com a **senha local de administrador** (a mesma para logar no aplicativo deco).
 - Home Assistant **2024.11** ou mais novo.
 - `pycryptodome` — instalado automaticamente (declarado no manifest).
 
