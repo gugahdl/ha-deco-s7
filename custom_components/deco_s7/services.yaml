@@ -1,0 +1,10 @@
+reboot:
+  fields:
+    mac:
+      required: false
+      example: "AA-BB-CC-DD-EE-FF"
+      selector:
+        text:
+
+fetch_syslog:
+

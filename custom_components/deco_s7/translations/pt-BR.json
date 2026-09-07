@@ -1,0 +1,88 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "TP-Link Deco S7",
+        "description": "Conecte ao painel do Deco S7 usando a senha local de administrador.",
+        "data": {
+          "host": "Host / Endereço IP",
+          "password": "Senha de administrador"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Não consegui alcançar o roteador. Confira o host/IP.",
+      "invalid_auth": "Senha rejeitada (o roteador bloqueia por 30 s após senha errada)."
+    },
+    "abort": {
+      "already_configured": "Este Deco já está configurado."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Opções do Deco S7",
+        "data": {
+          "tracked_clients": "Clientes a rastrear (só estes viram device)",
+          "password": "Nova senha (deixe em branco para manter a atual)",
+          "speed_interval": "Intervalo da velocidade dos clientes (s) — 3 = igual ao app",
+          "poll_interval": "Intervalo dos dados gerais: nós, WAN, CPU (s)",
+          "upnp_interval": "Intervalo do UPnP (segundos)",
+          "tz_offset_min": "Offset de fuso em relação ao UTC (minutos)"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Não consegui alcançar o roteador. Confira o host/IP.",
+      "invalid_auth": "Senha rejeitada (o roteador bloqueia por 30 s após senha errada)."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "clients_online": { "name": "Clientes conectados" },
+      "client_list": { "name": "Lista de clientes" },
+      "usage_monthly": { "name": "Uso de dados mensal" },
+      "nodes": { "name": "Nós Deco" },
+      "wan_status": { "name": "Status da WAN" },
+      "performance": { "name": "CPU" },
+      "memory": { "name": "Memória" },
+      "firmware": { "name": "Firmware" },
+      "wifi": { "name": "SSID do Wi-Fi" },
+      "wan_total": { "name": "Total de dados (histórico)" },
+      "wan_today": { "name": "Consumo de hoje" },
+      "wan_month": { "name": "Consumo do mês" },
+      "wan_download": { "name": "Download total" },
+      "wan_upload": { "name": "Upload total" },
+      "external_ip": { "name": "IP externo" },
+      "wan_history": { "name": "Histórico de consumo" },
+      "node_status": { "name": "Status" },
+      "client_down_speed": { "name": "Velocidade de download" },
+      "client_up_speed": { "name": "Velocidade de upload" }
+    },
+    "button": {
+      "reboot": { "name": "Reiniciar" },
+      "reboot_all": { "name": "Reiniciar todos os nós" },
+      "wan_reset": { "name": "Zerar contador de WAN" },
+      "fetch_syslog": { "name": "Baixar syslog" }
+    },
+    "switch": {
+      "polling": { "name": "Atualização automática" }
+    }
+  },
+  "services": {
+    "reboot": {
+      "name": "Reiniciar",
+      "description": "Reinicia um ou todos os nós Deco (derruba a internet por 1-2 minutos).",
+      "fields": {
+        "mac": {
+          "name": "MAC do nó",
+          "description": "MAC de um nó específico para reiniciar. Vazio = reinicia todos."
+        }
+      }
+    },
+    "fetch_syslog": {
+      "name": "Baixar syslog",
+      "description": "Baixa o syslog do Deco principal e dos secundários, salva em /config e mostra as últimas linhas numa notificação."
+    }
+  }
+}

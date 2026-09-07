@@ -1,0 +1,88 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "TP-Link Deco S7",
+        "description": "Connect to the Deco S7 web panel using the local admin password.",
+        "data": {
+          "host": "Host / IP address",
+          "password": "Admin password"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Could not reach the router. Check the host/IP.",
+      "invalid_auth": "Password rejected (the router blocks for 30 s after a wrong password)."
+    },
+    "abort": {
+      "already_configured": "This Deco is already configured."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Deco S7 options",
+        "data": {
+          "tracked_clients": "Clients to track (only these become devices)",
+          "password": "New password (leave blank to keep current)",
+          "speed_interval": "Client speed interval (s) — 3 = same as the app",
+          "poll_interval": "General data interval: nodes, WAN, CPU (s)",
+          "upnp_interval": "UPnP interval (seconds)",
+          "tz_offset_min": "Timezone offset from UTC (minutes)"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Could not reach the router. Check the host/IP.",
+      "invalid_auth": "Password rejected (the router blocks for 30 s after a wrong password)."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "clients_online": { "name": "Connected clients" },
+      "client_list": { "name": "Client list" },
+      "usage_monthly": { "name": "Monthly data usage" },
+      "nodes": { "name": "Deco nodes" },
+      "wan_status": { "name": "WAN status" },
+      "performance": { "name": "CPU" },
+      "memory": { "name": "Memory" },
+      "firmware": { "name": "Firmware" },
+      "wifi": { "name": "Wi-Fi SSID" },
+      "wan_total": { "name": "Total data (historic)" },
+      "wan_today": { "name": "Data usage today" },
+      "wan_month": { "name": "Data usage this month" },
+      "wan_download": { "name": "Total download" },
+      "wan_upload": { "name": "Total upload" },
+      "external_ip": { "name": "External IP" },
+      "wan_history": { "name": "Usage history" },
+      "node_status": { "name": "Status" },
+      "client_down_speed": { "name": "Download speed" },
+      "client_up_speed": { "name": "Upload speed" }
+    },
+    "button": {
+      "reboot": { "name": "Reboot" },
+      "reboot_all": { "name": "Reboot all nodes" },
+      "wan_reset": { "name": "Reset WAN counter" },
+      "fetch_syslog": { "name": "Fetch syslog" }
+    },
+    "switch": {
+      "polling": { "name": "Auto-update (polling)" }
+    }
+  },
+  "services": {
+    "reboot": {
+      "name": "Reboot",
+      "description": "Reboots one or all Deco nodes (drops the internet for 1-2 minutes).",
+      "fields": {
+        "mac": {
+          "name": "Node MAC",
+          "description": "MAC of a single node to reboot. Leave empty to reboot all nodes."
+        }
+      }
+    },
+    "fetch_syslog": {
+      "name": "Fetch syslog",
+      "description": "Downloads the syslog from the main and secondary Decos, saves to /config and shows the last lines in a notification."
+    }
+  }
+}

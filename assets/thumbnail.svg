@@ -1,0 +1,88 @@
+<svg viewBox="0 0 1280 640" xmlns="http://www.w3.org/2000/svg" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0a1020"/>
+      <stop offset="1" stop-color="#16223f"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#41BDF5"/>
+      <stop offset="1" stop-color="#8A7CFF"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#41BDF5" stop-opacity="0.30"/>
+      <stop offset="1" stop-color="#41BDF5" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <rect width="1280" height="640" fill="url(#bg)"/>
+
+  <!-- subtle dot grid -->
+  <g fill="#ffffff" opacity="0.05">
+    <!-- generated grid of dots -->
+    <g>
+      <circle cx="60" cy="60" r="2"/><circle cx="140" cy="60" r="2"/><circle cx="220" cy="60" r="2"/>
+      <circle cx="1120" cy="560" r="2"/><circle cx="1200" cy="560" r="2"/><circle cx="1040" cy="560" r="2"/>
+    </g>
+  </g>
+
+  <!-- accent side bar -->
+  <rect x="0" y="0" width="10" height="640" fill="url(#accent)"/>
+
+  <!-- ===== mesh graphic (right) ===== -->
+  <g transform="translate(870,320)">
+    <circle cx="110" cy="-40" r="230" fill="url(#glow)"/>
+
+    <!-- connections -->
+    <g stroke="url(#accent)" stroke-width="3" stroke-dasharray="2 10" stroke-linecap="round" opacity="0.8">
+      <line x1="110" y1="-40" x2="-10" y2="150"/>
+      <line x1="110" y1="-40" x2="250" y2="140"/>
+    </g>
+
+    <!-- central node (main Deco) with wifi arcs -->
+    <g>
+      <g fill="none" stroke="#41BDF5" stroke-width="7" stroke-linecap="round">
+        <path d="M 84 -118 A 36 36 0 0 1 136 -118" opacity="0.55"/>
+        <path d="M 70 -132 A 56 56 0 0 1 150 -132" opacity="0.35"/>
+        <path d="M 56 -146 A 76 76 0 0 1 164 -146" opacity="0.2"/>
+      </g>
+      <rect x="60" y="-100" width="100" height="120" rx="20" fill="#101a30" stroke="url(#accent)" stroke-width="3"/>
+      <circle cx="110" cy="-40" r="12" fill="#41BDF5"/>
+      <circle cx="110" cy="-40" r="20" fill="none" stroke="#41BDF5" stroke-width="2" opacity="0.5"/>
+    </g>
+
+    <!-- satellite node left -->
+    <g>
+      <rect x="-55" y="120" width="90" height="66" rx="16" fill="#101a30" stroke="#8A7CFF" stroke-width="3"/>
+      <circle cx="-10" cy="153" r="8" fill="#8A7CFF"/>
+    </g>
+    <!-- satellite node right -->
+    <g>
+      <rect x="205" y="110" width="90" height="66" rx="16" fill="#101a30" stroke="#8A7CFF" stroke-width="3"/>
+      <circle cx="250" cy="143" r="8" fill="#8A7CFF"/>
+    </g>
+  </g>
+
+  <!-- ===== text (left) ===== -->
+  <g transform="translate(80,0)">
+    <text x="0" y="238" font-size="30" letter-spacing="6" fill="#41BDF5" font-weight="600">TP-LINK</text>
+    <text x="0" y="322" font-size="86" fill="#ffffff" font-weight="800">Deco S7</text>
+    <text x="0" y="384" font-size="40" fill="#c7d5ee" font-weight="600">Home Assistant integration</text>
+    <text x="0" y="430" font-size="24" fill="#7f93b5">Local API · no cloud · vxWorks RSA/AES + UPnP</text>
+
+    <!-- feature chips -->
+    <g font-size="22" fill="#c7d5ee">
+      <g>
+        <rect x="0" y="470" width="215" height="46" rx="23" fill="#ffffff" opacity="0.06"/>
+        <text x="107" y="500" text-anchor="middle">per-client tracking</text>
+      </g>
+      <g>
+        <rect x="231" y="470" width="180" height="46" rx="23" fill="#ffffff" opacity="0.06"/>
+        <text x="321" y="500" text-anchor="middle">WAN usage</text>
+      </g>
+      <g>
+        <rect x="427" y="470" width="205" height="46" rx="23" fill="#ffffff" opacity="0.06"/>
+        <text x="529" y="500" text-anchor="middle">speed · reboot · logs</text>
+      </g>
+    </g>
+  </g>
+</svg>

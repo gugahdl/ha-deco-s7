@@ -1,0 +1,12 @@
+{
+  "domain": "deco_s7",
+  "name": "TP-Link Deco S7",
+  "codeowners": ["@gugahdl"],
+  "config_flow": true,
+  "documentation": "https://github.com/gugahdl/ha-deco-s7",
+  "integration_type": "hub",
+  "iot_class": "local_polling",
+  "issue_tracker": "https://github.com/gugahdl/ha-deco-s7/issues",
+  "requirements": ["pycryptodome>=3.20"],
+  "version": "1.0.0"
+}
