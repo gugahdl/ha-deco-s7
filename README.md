@@ -35,11 +35,8 @@ for exact WAN traffic counters.
 
 - **Per-client `device_tracker`** — one presence entity per connected device (aggregated by
   MAC, so it merges with devices other integrations already expose). IP, connection type,
-  signal, live speed (kB/s **and** Mbps) and estimated monthly usage live in the attributes.
+  signal and estimated monthly usage live in the attributes.
   You choose exactly which clients become entities via an **allow-list** in *Options*.
-- **Per-client speed sensors** — dedicated, graphable **download/upload** sensors in **Mbit/s**
-  (same unit the Deco app shows), disabled by default — enable them on the devices you care
-  about. The fast poller refreshes them every **3 s** (like the app) by default.
 - **Exact WAN data usage** via UPnP — total / today / this month / download / upload, with
   `state_class: total_increasing` so it feeds HA long-term statistics and the Energy
   dashboard. **Wrap-safe** (handles the router's 32-bit counter rollover and reboots) and it
@@ -78,7 +75,6 @@ for exact WAN traffic counters.
 | Firmware / Wi-Fi SSID | sensor | diagnostic (firmware disabled by default) |
 | External IP | sensor | via UPnP |
 | Node status | sensor | one per Deco node (master is merged into the hub device) |
-| Download / Upload speed | sensor | **Mbit/s**, one pair per tracked client, disabled by default |
 | `device_tracker.<client>` | device_tracker | one per allow-listed client (presence + attributes) |
 | Auto-update (polling) | switch | pause/resume router polling |
 | Reboot (all / per-node) · Fetch syslog · Reset WAN counter | button | |
@@ -113,10 +109,10 @@ the integration from the UI.
 
 Everything is set from the UI. In the integration's **Options** you can:
 
-- **Tracked clients** — the allow-list: only the clients you pick become `device_tracker` +
-  speed-sensor entities. Empty = none (opt-in from scratch).
+- **Tracked clients** — the allow-list: only the clients you pick become `device_tracker`
+  entities. Empty = none (opt-in from scratch).
 - **New password** — rotate the admin password (validated before saving).
-- **Client speed interval** — 3 / 15 / 30 / 60 / 120 s (3 s = same cadence as the app).
+- **Client list interval** — how often the client list is refreshed: 3 / 15 / 30 / 60 / 120 s.
 - **General data interval** — nodes / WAN / CPU refresh (default 30 s).
 - **UPnP interval** — WAN-totals refresh (default 60 s).
 - **Timezone offset (minutes)** — for the daily/monthly WAN buckets (e.g. `-180` = UTC-3).
@@ -142,8 +138,16 @@ and `upnp_client.py`.
   fight for the session (use the pause switch). Polling the router itself is light: CPU doesn't
   move even at 3 s.
 - **CPU / memory are firmware-cached** — they update slowly, not second-by-second.
+- **No reliable live per-client speed.** The Deco's local `client_list` reports a per-client
+  `down_speed`/`up_speed`, but validated against ground truth (OS counters) it only "wakes up"
+  under very heavy traffic and is off/erratic otherwise — so it is **not exposed**. For
+  real-time throughput use the router's **WAN total** (Home Assistant's built-in *UPnP/IGD*
+  integration adds download/upload speed sensors), and for a specific PC an OS-level exporter
+  (e.g. Libre Hardware Monitor) read via a REST sensor. Accurate per-*device* speed only exists
+  in the TP-Link app/cloud.
 - **Exact per-client bytes are not available locally** — that data lives in the cloud/app.
-  Per-client usage here is a local *estimate*.
+  The monthly per-client usage here is a rough local *estimate* (built on the same weak speed
+  field, so treat it as indicative only).
 - **Write surface is limited.** The read API is rich and reliable; on the write side only
   `reboot` is confirmed. The firmware exposes many more setters (client block, QoS, LED,
   port-forwarding, reboot schedule…) but each needs its exact `form`/payload decoded first.

@@ -1,7 +1,7 @@
 """device_tracker por cliente conectado ao Deco S7.
 
 Cada MAC vira um ScannerEntity (presenca home/not_home) com IP, tipo de
-conexao, sinal, velocidade e uso mensal estimado nos atributos. Isso substitui
+conexao, sinal e uso mensal estimado nos atributos. Isso substitui
 a lista-em-atributos do addon (que estourava o limite de 16 KB) e transforma
 cada cliente num "device" de 1a classe - pronto p/ ganhar um switch de bloqueio
 quando a RE do client_black_list_block sair.
@@ -135,10 +135,6 @@ class DecoClientTracker(CoordinatorEntity[DecoDataUpdateCoordinator], ScannerEnt
             "client_type": client.get("client_type"),
             "wire_type": client.get("wire_type"),
             "interface": client.get("interface"),
-            "down_kbps": client.get("down_kbps"),
-            "up_kbps": client.get("up_kbps"),
-            "down_mbps": client.get("down_mbps"),
-            "up_mbps": client.get("up_mbps"),
             "usage_month_mb": self.coordinator.client_usage_mb(self._mac),
             "enable_isolation": client.get("enable_isolation"),
             "enable_priority": client.get("enable_priority"),

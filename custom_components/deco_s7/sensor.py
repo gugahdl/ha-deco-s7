@@ -12,19 +12,15 @@ from homeassistant.components.sensor import (
     SensorEntityDescription,
     SensorStateClass,
 )
-from homeassistant.const import EntityCategory, UnitOfDataRate, UnitOfInformation
+from homeassistant.const import EntityCategory, UnitOfInformation
 from homeassistant.core import HomeAssistant, callback
-from homeassistant.helpers.device_registry import (
-    CONNECTION_NETWORK_MAC,
-    DeviceInfo,
-    format_mac,
-)
+from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.typing import StateType
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
 from . import DecoConfigEntry
-from .const import CONF_TRACKED_CLIENTS, DOMAIN, MANUFACTURER, MODEL, node_device_name
+from .const import DOMAIN, MANUFACTURER, MODEL, node_device_name
 from .coordinator import DecoDataUpdateCoordinator, DecoUpnpCoordinator
 from .entity import DecoEntity
 
@@ -101,8 +97,6 @@ _LIGHT_FIELDS = (
     "online",
     "connection_type",
     "signal_level",
-    "down_kbps",
-    "up_kbps",
 )
 
 
@@ -345,29 +339,6 @@ async def async_setup_entry(
     _add_nodes()
     entry.async_on_unload(runtime.data.async_add_listener(_add_nodes))
 
-    # velocidade (down/up) por cliente - DESABILITADOS por padrao (liga sob demanda)
-    allowed_speed = set(entry.options.get(CONF_TRACKED_CLIENTS, []))
-    tracked_speed: set[str] = set()
-
-    @callback
-    def _add_client_speeds() -> None:
-        coord = runtime.data
-        if not coord.data:
-            return
-        new: list[DecoClientSpeedSensor] = []
-        for client in coord.data.get("clients", []):
-            mac = client.get("mac")
-            # so cria pros clientes na lista de permissao (mesmo criterio do tracker)
-            if mac and mac in allowed_speed and mac not in tracked_speed:
-                tracked_speed.add(mac)
-                new.append(DecoClientSpeedSensor(coord, entry, mac, "down"))
-                new.append(DecoClientSpeedSensor(coord, entry, mac, "up"))
-        if new:
-            async_add_entities(new)
-
-    _add_client_speeds()
-    entry.async_on_unload(runtime.data.async_add_listener(_add_client_speeds))
-
 
 class DecoSensor(DecoEntity, SensorEntity):
     """Sensor generico dirigido por uma DecoSensorEntityDescription."""
@@ -465,50 +436,3 @@ class DecoNodeSensor(CoordinatorEntity[DecoDataUpdateCoordinator], SensorEntity)
                 "hardware_ver",
             )
         }
-
-
-class DecoClientSpeedSensor(CoordinatorEntity[DecoDataUpdateCoordinator], SensorEntity):
-    """Velocidade instantanea (down/up) de um cliente. DESABILITADO por padrao:
-    liga sob demanda no aparelho que voce quer graficar. Fica no mesmo device do
-    cliente (agrega por MAC)."""
-
-    _attr_has_entity_name = True
-    _attr_device_class = SensorDeviceClass.DATA_RATE
-    _attr_native_unit_of_measurement = UnitOfDataRate.MEGABITS_PER_SECOND
-    _attr_state_class = SensorStateClass.MEASUREMENT
-    _attr_suggested_display_precision = 2
-    _attr_entity_registry_enabled_default = False
-
-    def __init__(
-        self,
-        coordinator: DecoDataUpdateCoordinator,
-        entry: DecoConfigEntry,
-        mac: str,
-        direction: str,
-    ) -> None:
-        super().__init__(coordinator)
-        self._entry = entry
-        self._mac = mac
-        self._direction = direction  # "down" ou "up"
-        # Mbps (megabits/s), mesma unidade do app do Deco
-        self._field = "down_mbps" if direction == "down" else "up_mbps"
-        self._attr_translation_key = f"client_{direction}_speed"
-        self._attr_unique_id = f"{entry.entry_id}_{mac}_{direction}_speed"
-
-    def _client(self) -> dict[str, Any] | None:
-        for client in (self.coordinator.data or {}).get("clients", []):
-            if client.get("mac") == self._mac:
-                return client
-        return None
-
-    @property
-    def device_info(self) -> DeviceInfo:
-        return DeviceInfo(
-            connections={(CONNECTION_NETWORK_MAC, format_mac(self._mac))},
-            name=self._mac,
-        )
-
-    @property
-    def native_value(self) -> StateType:
-        client = self._client()
-        return client.get(self._field) if client else None

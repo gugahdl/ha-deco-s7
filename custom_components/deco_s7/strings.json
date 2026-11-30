@@ -55,9 +55,7 @@
       "wan_upload": { "name": "Total upload" },
       "external_ip": { "name": "External IP" },
       "wan_history": { "name": "Usage history" },
-      "node_status": { "name": "Status" },
-      "client_down_speed": { "name": "Download speed" },
-      "client_up_speed": { "name": "Upload speed" }
+      "node_status": { "name": "Status" }
     },
     "button": {
       "reboot": { "name": "Reboot" },

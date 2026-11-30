@@ -101,14 +101,6 @@ async def async_setup_entry(hass: HomeAssistant, entry: DecoConfigEntry) -> bool
     return True
 
 
-def _looks_like_mac(value: str | None) -> bool:
-    """True se a string e so um MAC (12 hex com - ou : ), tipo '00-11-22-33-44-55'
-    - usado p/ tratar 'nomes custom' que na verdade sao so o MAC como descartaveis."""
-    if not value or len(value) != 17:
-        return False
-    return value.count("-") == 5 or value.count(":") == 5
-
-
 def _cleanup_stale_registry(hass: HomeAssistant, entry: DecoConfigEntry) -> None:
     """Remove itens de versoes antigas que nao existem mais (migracao):
     sensor 'clients_online', botao de reboot do master e o device separado do
@@ -170,11 +162,12 @@ def _cleanup_stale_registry(hass: HomeAssistant, entry: DecoConfigEntry) -> None
             ent_reg, dev.id, include_disabled_entities=True
         )
         if empty:
-            # remove fantasmas SEM entidade: os sem nome custom, e tambem os cujo
-            # "nome custom" e so um MAC (ex.: o equipamento da ISP (OUI da operadora)
-            # que aparece na WAN as vezes). Preserva devices vazios com nome real.
-            if not dev.name_by_user or _looks_like_mac(dev.name_by_user):
-                dev_reg.async_remove_device(dev.id)
+            # device VAZIO (0 entidades) vinculado a este entry = cliente tirado
+            # da lista de permissao (ou fantasma). Remove SEMPRE - inclusive se o
+            # usuario tinha renomeado -> some da lista de dispositivos junto com o
+            # tracker. (Re-adicionar o cliente na lista recria o device; o nome
+            # custom precisa ser refeito.)
+            dev_reg.async_remove_device(dev.id)
             continue
         # device com entidades: sincroniza o nome com o reportado pelo roteador
         # (o mesmo do seletor de opcoes), a menos que o usuario tenha renomeado.

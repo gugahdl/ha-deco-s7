@@ -21,6 +21,7 @@ from typing import Any
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.storage import Store
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
+from homeassistant.util import dt as dt_util
 
 from . import upnp_client
 from .const import (
@@ -43,6 +44,10 @@ _MAX_SAMPLE_ELAPSED = 300
 def _format_clients(raw_clients: list) -> list[dict]:
     out = []
     for c in raw_clients:
+        # velocidade instantanea por-cliente REMOVIDA da exposicao (o campo
+        # down_speed/up_speed do Deco so "acorda" em trafego alto e nem la e
+        # confiavel -- ver memoria do projeto). Mantemos down_speed_bytes so p/
+        # a estimativa de consumo mensal (usage), que acumula ao longo do tempo.
         down_bytes = c.get("down_speed", 0) or 0
         up_bytes = c.get("up_speed", 0) or 0
         out.append(
@@ -58,11 +63,6 @@ def _format_clients(raw_clients: list) -> list[dict]:
                 "interface": c.get("interface", ""),
                 "down_speed_bytes": down_bytes,
                 "up_speed_bytes": up_bytes,
-                "down_kbps": round(down_bytes / 1024, 2),
-                "up_kbps": round(up_bytes / 1024, 2),
-                # Mbps = megabits/s (unidade que o app do Deco mostra): bytes*8/1e6
-                "down_mbps": round(down_bytes * 8 / 1_000_000, 2),
-                "up_mbps": round(up_bytes * 8 / 1_000_000, 2),
                 # leitura de estado de controle (toggle exige RE de escrita)
                 "enable_isolation": c.get("enable_isolation"),
                 "enable_priority": c.get("enable_priority"),
@@ -142,7 +142,9 @@ class DecoDataUpdateCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             self._usage["current_month"] = self._month_str()
 
     def _local_now(self) -> datetime:
-        return datetime.now(timezone.utc) + timedelta(minutes=self._tz_offset_min)
+        # baldes diario/mensal seguem o FUSO DO HA (dt_util.now, respeita DST);
+        # o tz_offset_min manual das opcoes virou no-op.
+        return dt_util.now()
 
     def _month_str(self) -> str:
         return self._local_now().strftime("%Y-%m")
@@ -286,7 +288,9 @@ class DecoUpnpCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             self._totals.update(stored)
 
     def _local_now(self) -> datetime:
-        return datetime.now(timezone.utc) + timedelta(minutes=self._tz_offset_min)
+        # baldes diario/mensal seguem o FUSO DO HA (dt_util.now, respeita DST);
+        # o tz_offset_min manual das opcoes virou no-op.
+        return dt_util.now()
 
     def _day_str(self) -> str:
         return self._local_now().strftime("%Y-%m-%d")
