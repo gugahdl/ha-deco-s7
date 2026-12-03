@@ -8,3 +8,13 @@ venv/
 Thumbs.db
 .idea/
 .vscode/
+
+# Saidas em runtime / dados sensiveis (rede de protecao — nao deveriam entrar)
+deco_logs/
+*.log
+*.bin
+secrets.yaml
+deco_config.json
+usage.json
+wan_totals.json
+.storage/
