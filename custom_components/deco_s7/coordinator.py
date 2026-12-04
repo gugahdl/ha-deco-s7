@@ -99,7 +99,7 @@ def _format_devices(raw_devices: list) -> list[dict]:
 
 
 class DecoDataUpdateCoordinator(DataUpdateCoordinator[dict[str, Any]]):
-    """Poll vxWorks (nos, clientes, WAN, performance, firmware, wifi)."""
+    """Poll vxWorks (nos, clientes, WAN, performance, wifi)."""
 
     def __init__(
         self,
@@ -207,7 +207,7 @@ class DecoDataUpdateCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         """Roda inteiro no executor: uma sessao, chamadas em serie.
 
         Todo tick le `client_list` (velocidade por cliente, ritmo rapido). Os
-        endpoints PESADOS (nos, WAN, CPU, firmware, wifi) so sao relidos quando
+        endpoints PESADOS (nos, WAN, CPU, wifi) so sao relidos quando
         passou `heavy_interval`; entre um e outro reaproveitamos o ultimo valor
         (self._heavy) - nada disso muda de segundo a segundo mesmo.
 
@@ -227,7 +227,9 @@ class DecoDataUpdateCoordinator(DataUpdateCoordinator[dict[str, Any]]):
                         "wan": sess.get_wan_status(),
                         "performance": sess.get_performance(),
                         # reads best-effort - uma falha aqui nao derruba o poll
-                        "firmware": _safe(sess.get_firmware_status),
+                        # cloud?form=firmware_status NAO entra: toda leitura (qualquer
+                        # operation) gera "httpRequestOperationCmp ... match check
+                        # Error!" no syslog do Deco; a versao ja vem do device_list.
                         "wlan": _safe(sess.get_wlan),
                         "wan_ipv4": _safe(sess.get_wan_ipv4),
                     }
