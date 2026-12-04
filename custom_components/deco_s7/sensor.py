@@ -211,7 +211,7 @@ DATA_SENSORS: tuple[DecoSensorEntityDescription, ...] = (
         entity_category=EntityCategory.DIAGNOSTIC,
         entity_registry_enabled_default=False,
         value_fn=_master_software_ver,
-        attrs_fn=lambda d: {"firmware_status": d.get("firmware", {})},
+        # sem attrs: cloud?form=firmware_status saiu do poll (gerava erro no httpd)
     ),
     DecoSensorEntityDescription(
         key="wifi",

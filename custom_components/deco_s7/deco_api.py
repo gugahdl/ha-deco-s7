@@ -33,6 +33,9 @@ from Crypto.Util.Padding import pad, unpad
 
 log = logging.getLogger(__name__)
 
+# Endpoints que já geraram aviso de error_code (avisa uma vez só por endpoint).
+_WARNED_ENDPOINTS: set[str] = set()
+
 _SU_ALPHABET = (
     "yLwVl0zKqws7LgKPRQ84Mdt708T1qQ3Ha7xv3H7NyU84p21BriUWBU43odz3iP4rBL3cD02"
     "KZciXTysVXiV8ngg6vL48rPJyAUw0HurW20xqxv9aYb4M9wK1Ae0wlro510qXeU07kV57fQ"
@@ -241,7 +244,21 @@ class DecoSession:
             raise DecoAuthError(f"resposta vazia de {endpoint}")
         if raw[:5].isdigit():
             raise DecoAuthError(f"sessao invalida em {endpoint}: {raw[:40]}")
-        return json.loads(self._aes_decrypt(raw))
+        resp = json.loads(self._aes_decrypt(raw))
+        if (
+            isinstance(resp, dict)
+            and resp.get("error_code", 0) != 0
+            and endpoint not in _WARNED_ENDPOINTS
+        ):
+            _WARNED_ENDPOINTS.add(endpoint)
+            log.warning(
+                "deco_s7: %s respondeu error_code=%s para operation=%s; resposta=%s",
+                endpoint,
+                resp.get("error_code"),
+                payload.get("operation"),
+                str(resp)[:300],
+            )
+        return resp
 
     # --- login ---
 
@@ -345,7 +362,12 @@ class DecoSession:
     # --- reads adicionais (confirmados ao vivo no 1.6.3, ainda nao no addon) ---
 
     def get_firmware_status(self) -> dict:
-        """cloud?form=firmware_status - versao atual + update disponivel."""
+        """cloud?form=firmware_status - versao atual + update disponivel.
+
+        NAO usar no poll: o Deco responde error_code=0, mas toda chamada (read,
+        read+params) grava "httpRequestOperationCmp params->valuestring match
+        check Error!" no syslog; load/get derrubam a conexao. Testado 04/12/2026.
+        """
         resp = self._api("cloud?form=firmware_status", {"operation": "read"})
         return resp.get("result", {})
 
