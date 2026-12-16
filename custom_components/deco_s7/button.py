@@ -12,7 +12,7 @@ from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
 from . import DecoConfigEntry
-from .const import DOMAIN, MANUFACTURER, MODEL, node_device_name
+from .const import DOMAIN, MANUFACTURER, MODEL, node_device_name, node_model
 from .coordinator import DecoDataUpdateCoordinator
 from .deco_api import DecoAuthError
 from .entity import DecoEntity
@@ -113,7 +113,7 @@ class DecoNodeRebootButton(CoordinatorEntity[DecoDataUpdateCoordinator], ButtonE
         return DeviceInfo(
             identifiers={(DOMAIN, self._node_id)},
             manufacturer=MANUFACTURER,
-            model=MODEL,
+            model=node_model(node),
             name=node_device_name(node) if node else self._node_id,
             sw_version=node.get("software_ver") or None,
             via_device=(DOMAIN, self._entry.entry_id),

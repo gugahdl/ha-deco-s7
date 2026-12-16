@@ -84,6 +84,7 @@ def _format_devices(raw_devices: list) -> list[dict]:
                 "nickname": decode_client_name(d.get("nickname", "")),
                 "custom_nickname": decode_client_name(d.get("custom_nickname", "")),
                 "role": d.get("role", ""),
+                "model": d.get("device_model", ""),
                 "hardware_ver": d.get("hardware_ver", ""),
                 "software_ver": d.get("software_ver", ""),
                 "ip": d.get("device_ip", ""),

@@ -99,7 +99,7 @@ class DecoConfigFlow(ConfigFlow, domain=DOMAIN):
                 await self.async_set_unique_id(unique or host)
                 self._abort_if_unique_id_configured()
                 return self.async_create_entry(
-                    title=f"Deco S7 ({host})", data=user_input
+                    title=f"Deco ({host})", data=user_input
                 )
 
         schema = vol.Schema(

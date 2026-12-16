@@ -2,8 +2,8 @@
   "config": {
     "step": {
       "user": {
-        "title": "TP-Link Deco S7",
-        "description": "Connect to the Deco S7 web panel using the local admin password.",
+        "title": "TP-Link Deco",
+        "description": "Connect to the main Deco (S7, BE22...) using the local admin (owner) password.",
         "data": {
           "host": "Host / IP address",
           "password": "Admin password"
@@ -21,7 +21,7 @@
   "options": {
     "step": {
       "init": {
-        "title": "Deco S7 options",
+        "title": "Deco options",
         "data": {
           "tracked_clients": "Clients to track (only these become devices)",
           "password": "New password (leave blank to keep current)",

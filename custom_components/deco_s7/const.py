@@ -59,7 +59,13 @@ DAILY_HISTORY_RETENTION = 400
 
 # Manufacturer/model p/ o device registry
 MANUFACTURER = "TP-Link"
-MODEL = "Deco S7"
+MODEL = "Deco"
+
+
+def node_model(node: dict | None) -> str:
+    """Modelo do no p/ o device registry: `Deco BE22`, `Deco S7`... ou `Deco`."""
+    model = (node or {}).get("model") or ""
+    return f"Deco {model}" if model else MODEL
 
 
 def poll_delta(seconds: int) -> timedelta:
@@ -77,7 +83,7 @@ def node_device_name(node: dict) -> str:
     O papel e decidido pelo router (quem esta no cabo do modem = master/gateway),
     nao pela localizacao. Deixar isso no nome evita reiniciar o gateway sem querer.
     """
-    nick = node.get("nickname") or node.get("mac") or node.get("device_id") or "S7"
+    nick = node.get("nickname") or node.get("mac") or node.get("device_id") or "Deco"
     role = node.get("role")
     label = _ROLE_LABELS.get(role, role.title() if role else "")
     return f"Deco {nick} ({label})" if label else f"Deco {nick}"

@@ -1,4 +1,4 @@
-"""Integracao TP-Link Deco S7 (protocolo local vxWorks + UPnP)."""
+"""Integracao TP-Link Deco (S7 vxWorks ou LuCI, como o BE22) + UPnP."""
 from __future__ import annotations
 
 import logging
@@ -326,7 +326,7 @@ def _async_register_services(hass: HomeAssistant) -> None:
             persistent_notification.async_create(
                 hass,
                 "\n\n".join(sections) or "Nenhum nó encontrado.",
-                title="Deco S7 — Syslog",
+                title="Deco — Syslog",
                 notification_id=f"deco_s7_syslog_{entry.entry_id}",
             )
 

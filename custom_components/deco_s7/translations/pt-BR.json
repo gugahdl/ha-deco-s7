@@ -2,8 +2,8 @@
   "config": {
     "step": {
       "user": {
-        "title": "TP-Link Deco S7",
-        "description": "Conecte ao painel do Deco S7 usando a senha local de administrador.",
+        "title": "TP-Link Deco",
+        "description": "Conecte ao Deco principal (S7, BE22...) usando a senha de administrador (dono).",
         "data": {
           "host": "Host / Endereço IP",
           "password": "Senha de administrador"
@@ -21,7 +21,7 @@
   "options": {
     "step": {
       "init": {
-        "title": "Opções do Deco S7",
+        "title": "Opções do Deco",
         "data": {
           "tracked_clients": "Clientes a rastrear (só estes viram device)",
           "password": "Nova senha (deixe em branco para manter a atual)",

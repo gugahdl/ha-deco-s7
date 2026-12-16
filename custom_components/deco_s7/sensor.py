@@ -20,7 +20,7 @@ from homeassistant.helpers.typing import StateType
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
 from . import DecoConfigEntry
-from .const import DOMAIN, MANUFACTURER, MODEL, node_device_name
+from .const import DOMAIN, MANUFACTURER, MODEL, node_device_name, node_model
 from .coordinator import DecoDataUpdateCoordinator, DecoUpnpCoordinator
 from .entity import DecoEntity
 
@@ -60,8 +60,12 @@ def _decode_b64(value: Any) -> Any:
 
 
 def _primary_ssid(wlan: dict[str, Any]) -> str | None:
-    """SSID host da primeira banda (schema real: wlan[band][host][ssid], base64)."""
-    for band in wlan.values():
+    """SSID host da primeira banda (schema real: wlan[band][host][ssid], base64).
+
+    Bandas (band2_4, band5_1...) antes de mlo/iot: o BE22 lista a rede MLO
+    (`<ssid>_MLO`) antes das bandas, e ela nao e a rede principal."""
+    keys = sorted(wlan, key=lambda k: (not str(k).startswith("band"), str(k)))
+    for band in (wlan[k] for k in keys):
         if isinstance(band, dict):
             ssid = band.get("host", {}).get("ssid")
             if ssid:
@@ -397,17 +401,17 @@ class DecoNodeSensor(CoordinatorEntity[DecoDataUpdateCoordinator], SensorEntity)
     def device_info(self) -> DeviceInfo:
         node = self._node() or {}
         if node.get("role") == "master":
-            # funde o no master no proprio device do hub "Deco S7"
+            # funde o no master no proprio device do hub "Deco"
             return DeviceInfo(
                 identifiers={(DOMAIN, self._entry.entry_id)},
                 manufacturer=MANUFACTURER,
-                model=MODEL,
-                name="Deco S7",
+                model=node_model(node),
+                name="Deco",
             )
         return DeviceInfo(
             identifiers={(DOMAIN, self._node_id)},
             manufacturer=MANUFACTURER,
-            model=MODEL,
+            model=node_model(node),
             name=node_device_name(node) if node else self._node_id,
             sw_version=node.get("software_ver") or None,
             via_device=(DOMAIN, self._entry.entry_id),

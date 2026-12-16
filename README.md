@@ -13,7 +13,7 @@
 </p>
 
 <p align="center">
-  <img alt="version" src="https://img.shields.io/badge/version-1.0.0-blue">
+  <img alt="version" src="https://img.shields.io/badge/version-1.1.0-blue">
   <img alt="HACS" src="https://img.shields.io/badge/HACS-custom-orange">
   <img alt="HA" src="https://img.shields.io/badge/Home%20Assistant-2024.11%2B-41BDF5">
   <img alt="local" src="https://img.shields.io/badge/iot__class-local__polling-green">
@@ -30,6 +30,12 @@ for exact WAN traffic counters.
 > current Deco models, so it needs a dedicated integration — this one is purpose-built for it.
 > It started life as a Home Assistant add-on (a small Flask REST server) and was rebuilt as a
 > proper `custom_component`.
+
+> **Since v1.1.0 it also supports LuCI-based Decos as the main router**, tested live on a
+> **Deco BE22 V1 (firmware 1.3.5)** with an S7 as a wired satellite. The protocol is detected on
+> the first login: LuCI (`/cgi-bin/luci/;stok=/login?form=keys|auth|login`) or the S7's legacy
+> vxWorks session. UPnP control URLs are discovered over SSDP, because the BE22's miniupnpd
+> changes them on every boot, and its counters are **not** swapped (unlike the S7).
 
 ## Features
 
