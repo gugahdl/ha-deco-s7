@@ -92,6 +92,16 @@ async def async_setup_entry(hass: HomeAssistant, entry: DecoConfigEntry) -> bool
 
     entry.runtime_data = DecoRuntimeData(session=session, data=data_coord, upnp=upnp_coord)
 
+    # Garante o device "hub" ANTES das plataformas, p/ os nos poderem referencia-lo
+    # por `via_device_id` (a tupla `via_device` no DeviceInfo foi depreciada no HA
+    # e quebra em 2027.8). Idempotente: as entidades agregadas depois so atualizam
+    # modelo/configuration_url do mesmo device (mesmos identifiers).
+    dr.async_get(hass).async_get_or_create(
+        config_entry_id=entry.entry_id,
+        identifiers={(DOMAIN, entry.entry_id)},
+        name="Deco S7",
+    )
+
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     _cleanup_stale_registry(hass, entry)
     await _async_run_migrations(hass, entry)

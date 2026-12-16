@@ -7,6 +7,7 @@ from homeassistant.components.button import ButtonDeviceClass, ButtonEntity
 from homeassistant.const import EntityCategory
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.exceptions import HomeAssistantError
+from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
@@ -16,6 +17,14 @@ from .const import DOMAIN, MANUFACTURER, MODEL, node_device_name
 from .coordinator import DecoDataUpdateCoordinator
 from .deco_api import DecoAuthError
 from .entity import DecoEntity
+
+
+def _hub_device_id(hass: HomeAssistant, entry: DecoConfigEntry) -> str | None:
+    """Id (no registro) do device hub, p/ aninhar os nos via `via_device_id`.
+    O hub e criado em __init__.async_setup_entry antes das plataformas, entao
+    normalmente ja existe aqui."""
+    hub = dr.async_get(hass).async_get_device(identifiers={(DOMAIN, entry.entry_id)})
+    return hub.id if hub else None
 
 
 async def async_setup_entry(
@@ -116,7 +125,7 @@ class DecoNodeRebootButton(CoordinatorEntity[DecoDataUpdateCoordinator], ButtonE
             model=MODEL,
             name=node_device_name(node) if node else self._node_id,
             sw_version=node.get("software_ver") or None,
-            via_device=(DOMAIN, self._entry.entry_id),
+            via_device_id=_hub_device_id(self.hass, self._entry),
         )
 
     async def async_press(self) -> None:

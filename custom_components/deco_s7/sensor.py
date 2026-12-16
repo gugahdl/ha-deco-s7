@@ -14,6 +14,7 @@ from homeassistant.components.sensor import (
 )
 from homeassistant.const import EntityCategory, UnitOfInformation
 from homeassistant.core import HomeAssistant, callback
+from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.typing import StateType
@@ -23,6 +24,14 @@ from . import DecoConfigEntry
 from .const import DOMAIN, MANUFACTURER, MODEL, node_device_name
 from .coordinator import DecoDataUpdateCoordinator, DecoUpnpCoordinator
 from .entity import DecoEntity
+
+
+def _hub_device_id(hass: HomeAssistant, entry: DecoConfigEntry) -> str | None:
+    """Id (no registro) do device hub, p/ aninhar os nos via `via_device_id`.
+    O hub e criado em __init__.async_setup_entry antes das plataformas, entao
+    normalmente ja existe aqui."""
+    hub = dr.async_get(hass).async_get_device(identifiers={(DOMAIN, entry.entry_id)})
+    return hub.id if hub else None
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -370,7 +379,7 @@ class DecoSensor(DecoEntity, SensorEntity):
 
 class DecoNodeSensor(CoordinatorEntity[DecoDataUpdateCoordinator], SensorEntity):
     """Status de UM no Deco (master/slave). Cada no vira um device proprio,
-    aninhado sob o hub via `via_device`."""
+    aninhado sob o hub via `via_device_id`."""
 
     _attr_has_entity_name = True
     _attr_translation_key = "node_status"
@@ -410,7 +419,7 @@ class DecoNodeSensor(CoordinatorEntity[DecoDataUpdateCoordinator], SensorEntity)
             model=MODEL,
             name=node_device_name(node) if node else self._node_id,
             sw_version=node.get("software_ver") or None,
-            via_device=(DOMAIN, self._entry.entry_id),
+            via_device_id=_hub_device_id(self.hass, self._entry),
         )
 
     @property
